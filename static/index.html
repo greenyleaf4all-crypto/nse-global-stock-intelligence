@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NSE Global Stock Intelligence</title>
+<style>
+:root{font-family:Inter,system-ui,Arial;color:#e8eef8;background:#0b1220}*{box-sizing:border-box}
+body{margin:0}.wrap{max-width:1200px;margin:auto;padding:28px 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+h1{font-size:27px;margin:0 0 6px}.muted{color:#9aa9bf;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}button,a.btn{border:0;border-radius:9px;padding:11px 15px;background:#2878e5;color:white;font-weight:650;text-decoration:none;cursor:pointer}
+input{background:#131f32;color:white;border:1px solid #30415b;border-radius:9px;padding:11px;min-width:230px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.card{background:#121e30;border:1px solid #23344c;border-radius:13px;padding:17px}.metric{font-size:26px;font-weight:750;margin-top:8px}
+.notice{background:#292318;border:1px solid #67502b;color:#f6d99b;padding:13px;border-radius:10px;margin:18px 0;font-size:13px}
+.tablebox{overflow:auto;background:#121e30;border:1px solid #23344c;border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:12px;border-bottom:1px solid #26364d;font-size:13px}th{color:#a9b9d0;background:#17263b}
+.pos{color:#5ce0a0}.neg{color:#ff8e8e}.pill{padding:4px 8px;border-radius:20px;background:#20334d}
+footer{margin-top:18px;color:#8fa0b7;font-size:12px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div><h1>🌐 NSE Global Stock Intelligence</h1><div class="muted">Cloud dashboard · NSE equity universe · daily report export</div></div>
+<div class="actions"><input id="q" placeholder="Search symbol or company…" oninput="render()"><a class="btn" href="/api/report.docx">Download DOCX</a></div></header>
+<div class="notice"><b>Transparency notice:</b> This starter version shows indicative market data when available. Its score is price-momentum only—not analyst consensus, institutional research or investment advice. See README for source and coverage limitations.</div>
+<div class="grid"><div class="card"><div class="muted">NSE universe loaded</div><div class="metric" id="universe">—</div></div><div class="card"><div class="muted">Quotes available</div><div class="metric" id="quoted">—</div></div><div class="card"><div class="muted">Last refresh (UTC)</div><div class="metric" style="font-size:16px" id="updated">—</div></div></div>
+<h2>Available NSE market snapshot</h2><div class="tablebox"><table><thead><tr><th>Symbol</th><th>Company</th><th>Price (₹)</th><th>Daily change</th><th>Indicative score</th><th>Signal</th><th>Price date</th></tr></thead><tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
+<footer>Open-source MVP · No proprietary research is represented as collected · Data coverage depends on upstream provider availability and terms.</footer></div>
+<script>
+let stocks=[];async function load(){try{let r=await fetch('/api/dashboard');let d=await r.json();stocks=d.stocks||[];
+document.getElementById('universe').textContent=d.universe_count??'—';document.getElementById('quoted').textContent=d.quoted_count??'—';document.getElementById('updated').textContent=(d.updated_at||'').replace('T',' ').slice(0,16);render()}catch(e){document.getElementById('rows').innerHTML='<tr><td colspan="7">Data unavailable. Refresh later.</td></tr>'}}
+function render(){let q=(document.getElementById('q').value||'').toUpperCase();let a=stocks.filter(x=>x.symbol.includes(q)||(x.name||'').toUpperCase().includes(q));document.getElementById('rows').innerHTML=a.slice(0,250).map(x=>`<tr><td><b>${x.symbol}</b></td><td>${x.name||'—'}</td><td>${Number(x.price).toFixed(2)}</td><td class="${x.change_pct>=0?'pos':'neg'}">${Number(x.change_pct).toFixed(2)}%</td><td>${x.score}</td><td><span class="pill">${x.signal}</span></td><td>${x.price_date}</td></tr>`).join('')||'<tr><td colspan="7">No matching stocks or no quote data.</td></tr>'}
+load();</script></body></html>
